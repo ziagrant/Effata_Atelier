@@ -162,36 +162,105 @@ function initialiseCheckout() {
             }
 
 
-            const orderReference =
-                `EA-${Date.now()
-                    .toString()
-                    .slice(-8)}`;
+            const submitButton =
+                checkoutForm.querySelector('[type="submit"]');
 
 
-            sessionStorage.setItem(
-                "effataLastOrder",
-                JSON.stringify({
+            if (submitButton) {
 
-                    reference:
-                        orderReference,
+                submitButton.disabled = true;
+                submitButton.textContent = "Preparing Payment...";
 
-                    productTotal:
-                        productTotal
+            }
+
+
+            const formData =
+                new FormData(checkoutForm);
+
+
+            fetch("/api/payfast/create-payment", {
+
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+
+                    total: productTotal,
+
+                    items: cart,
+
+                    customer: {
+
+                        firstName:
+                            formData.get("firstName"),
+
+                        lastName:
+                            formData.get("lastName"),
+
+                        email:
+                            formData.get("email"),
+
+                        phone:
+                            formData.get("phone")
+
+                    }
 
                 })
-            );
 
+            })
+                .then(function (response) {
 
-            /*
-                Clear cart AFTER order
-                is submitted.
-            */
+                    return response
+                        .json()
+                        .then(function (body) {
 
-            saveCheckoutCart([]);
+                            if (!response.ok) {
+                                throw new Error(
+                                    body.error ||
+                                    "Unable to start payment"
+                                );
+                            }
 
+                            return body;
 
-            window.location.href =
-                "order-success.html";
+                        });
+
+                })
+                .then(function (body) {
+
+                    sessionStorage.setItem(
+                        "effataLastOrder",
+                        JSON.stringify({
+
+                            reference:
+                                body.orderId,
+
+                            productTotal:
+                                productTotal,
+
+                            status:
+                                "pending"
+
+                        })
+                    );
+
+                    window.location.href = body.paymentUrl;
+
+                })
+                .catch(function (error) {
+
+                    window.alert(error.message);
+
+                    if (submitButton) {
+
+                        submitButton.disabled = false;
+                        submitButton.textContent =
+                            "Proceed To PayFast";
+
+                    }
+
+                });
 
         }
     );

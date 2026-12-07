@@ -87,15 +87,12 @@
                 For Your Order
             </h1>
 
-            <p>
-                Your order information has
-                been submitted.
+            <p id="payment-status">
+                Checking your PayFast payment status...
             </p>
 
-            <p class="success-note">
-                Once the production backend and payment
-                service are connected, the appropriate
-                order and payment confirmation can be issued.
+            <p class="success-note" id="payment-order">
+                Your order details are being confirmed.
             </p>
 
             <div class="success-actions">
@@ -134,6 +131,76 @@
 
 
     <script src="./js/main.js"></script>
+    <script>
+        (function () {
+            const savedOrder = sessionStorage.getItem("effataLastOrder");
+
+            if (!savedOrder) {
+                return;
+            }
+
+            let order;
+
+            try {
+                order = JSON.parse(savedOrder);
+            } catch (error) {
+                return;
+            }
+
+            const statusElement = document.getElementById("payment-status");
+            const orderElement = document.getElementById("payment-order");
+
+            if (orderElement) {
+                orderElement.textContent = `Order reference: ${order.reference}`;
+            }
+
+            let attempts = 0;
+
+            async function checkStatus() {
+                attempts += 1;
+
+                try {
+                    const response = await fetch(`/api/payfast/status/${encodeURIComponent(order.reference)}`);
+
+                    if (!response.ok) {
+                        throw new Error("Status unavailable");
+                    }
+
+                    const result = await response.json();
+
+                    if (result.status === "paid") {
+                        if (statusElement) {
+                            statusElement.textContent = "Payment confirmed. Thank you for your order.";
+                        }
+
+                        localStorage.removeItem("effataAtelierCart");
+                        if (window.EffataCart && typeof window.EffataCart.write === "function") {
+                            window.EffataCart.write([]);
+                        }
+                        return;
+                    }
+
+                    if (statusElement) {
+                        statusElement.textContent = "Payment is pending. Please wait while we confirm it.";
+                    }
+
+                    if (attempts < 20) {
+                        window.setTimeout(checkStatus, 3000);
+                    }
+                } catch (error) {
+                    if (statusElement) {
+                        statusElement.textContent = "Payment confirmation is still processing.";
+                    }
+
+                    if (attempts < 20) {
+                        window.setTimeout(checkStatus, 3000);
+                    }
+                }
+            }
+
+            checkStatus();
+        }());
+    </script>
 
 </body>
 

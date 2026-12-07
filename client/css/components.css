@@ -223,3 +223,43 @@
     color:
         var(--white);
 }
+
+/* Contact page social icons */
+.contact-socials {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+    margin-bottom: 24px;
+}
+
+.social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background-color: var(--color-surface, #f4f1ec);
+    color: var(--color-text, #2b2b2b);
+    text-decoration: none;
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.social-icon:hover,
+.social-icon:focus-visible {
+    transform: translateY(-2px);
+    background-color: var(--color-accent, #b08d57);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+.social-icon svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+}
