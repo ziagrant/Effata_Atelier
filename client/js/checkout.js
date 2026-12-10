@@ -211,20 +211,33 @@ function initialiseCheckout() {
             })
                 .then(function (response) {
 
-                    return response
-                        .json()
-                        .then(function (body) {
+                    return response.text().then(function (text) {
+                        let body;
 
-                            if (!response.ok) {
-                                throw new Error(
-                                    body.error ||
-                                    "Unable to start payment"
-                                );
-                            }
+                        try {
+                            body = text ? JSON.parse(text) : {};
+                        } catch {
+                            throw new Error(
+                                response.ok
+                                    ? "The payment server returned an invalid response."
+                                    : `Unable to start payment (HTTP ${response.status}).`
+                            );
+                        }
 
-                            return body;
+                        if (!response.ok) {
+                            throw new Error(
+                                body.error ||
+                                `Unable to start payment (HTTP ${response.status}).`
+                            );
+                        }
 
-                        });
+                        if (!body.orderId || !body.paymentUrl) {
+                            throw new Error(
+                                "The payment server returned an incomplete response. Please try again."
+                            );
+                        }
+
+                        return body;
 
                 })
                 .then(function (body) {
