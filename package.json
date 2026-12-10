@@ -1,0 +1,13 @@
+
+{
+  "name": "effata-atelier",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Effata Atelier e-commerce application",
+  "scripts": {
+    "dev": "npm run dev --prefix client",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server"
+  }
+}
+
