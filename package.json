@@ -1,0 +1,18 @@
+{
+  "name": "effata-atelier",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Effata Atelier storefront and payment server",
+  "scripts": {
+    "build": "node --check server/app.js && node --check server/payfast.js && node --check server/payfastRoute.js && node --check server/server.js",
+    "start": "node server/server.js"
+  },
+  "dependencies": {
+    "@rhucodes/payfast-sdk": "^1.1.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
